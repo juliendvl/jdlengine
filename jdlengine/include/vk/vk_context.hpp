@@ -4,6 +4,7 @@
 
 #include "utils/non_copyable.hpp"
 
+#include "vk_command_pool.hpp"
 #include "vk_common.hpp"
 #include "vk_device.hpp"
 #include "vk_instance.hpp"
@@ -41,6 +42,11 @@ public:
 	Device& device() const { return *m_device; }
 
 	/**
+	 * @brief Returns the command pool of the graphics queue family.
+	 */
+	CommandPool& graphics_command_pool() const { return *m_graphicsCommandPool; }
+
+	/**
 	 * @brief Returns the Vulkan swapchain.
 	 */
 	Swapchain& swapchain() const { return *m_swapchain; }
@@ -53,6 +59,7 @@ public:
 private:
 	std::unique_ptr<Instance> m_instance;
 	std::unique_ptr<Device> m_device;
+	std::unique_ptr<CommandPool> m_graphicsCommandPool;
 	std::unique_ptr<Swapchain> m_swapchain;
 	std::unique_ptr<Pipeline> m_pipeline;
 };
