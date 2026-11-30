@@ -12,6 +12,26 @@ namespace jdl
 namespace vk
 {
 
+/**
+ * @brief Describes an image layout transition, along with the synchronization scopes it must wait for and block.
+ */
+struct ImageLayoutTransition
+{
+	VkImageLayout old_layout = VK_IMAGE_LAYOUT_UNDEFINED;
+	VkImageLayout new_layout = VK_IMAGE_LAYOUT_UNDEFINED;
+
+	// Stages and accesses that must complete before the transition.
+	VkPipelineStageFlags2 src_stage = VK_PIPELINE_STAGE_2_NONE;
+	VkAccessFlags2 src_access = VK_ACCESS_2_NONE;
+
+	// Stages and accesses that must wait for the transition.
+	VkPipelineStageFlags2 dst_stage = VK_PIPELINE_STAGE_2_NONE;
+	VkAccessFlags2 dst_access = VK_ACCESS_2_NONE;
+
+	VkImageAspectFlags aspect = VK_IMAGE_ASPECT_COLOR_BIT;
+};
+
+
 class CommandBuffer : private utils::NonCopyable<CommandBuffer>
 {
 public:
@@ -54,6 +74,57 @@ public:
 	 * @param flags The command buffer reset flags.
 	 */
 	void reset(VkCommandBufferResetFlags flags = 0);
+
+	/**
+	 * @brief Records a pipeline barrier transitioning all the mip levels and array layers of an image to a new
+	 * layout. The command buffer must be recording.
+	 * @param image The image to transition.
+	 * @param transition The layouts and synchronization scopes of the transition.
+	 */
+	void transition_image_layout(VkImage image, const ImageLayoutTransition& transition);
+
+	/**
+	 * @brief Begins a dynamic rendering pass. The command buffer must be recording.
+	 * @param rendering_info The render area and attachments of the rendering pass.
+	 */
+	void begin_rendering(const VkRenderingInfo& rendering_info);
+
+	/**
+	 * @brief Ends the current dynamic rendering pass.
+	 */
+	void end_rendering();
+
+	/**
+	 * @brief Binds a graphics pipeline for the subsequent draw commands.
+	 * @param pipeline The graphics pipeline handle.
+	 */
+	void bind_graphics_pipeline(VkPipeline pipeline);
+
+	/**
+	 * @brief Sets the dynamic viewport.
+	 * @param viewport The viewport.
+	 */
+	void set_viewport(VkViewport viewport);
+
+	/**
+	 * @brief Sets the dynamic scissor rectangle.
+	 * @param scissor The scissor rectangle.
+	 */
+	void set_scissor(VkRect2D scissor);
+
+	/**
+	 * @brief Records a non-indexed draw. A graphics pipeline must be bound, inside a rendering pass.
+	 * @param nb_vertices The number of vertices to draw.
+	 * @param nb_instances The number of instances to draw.
+	 * @param first_vertex The index of the first vertex to draw.
+	 * @param first_instance The index of the first instance to draw.
+	 */
+	void draw(
+		uint32_t nb_vertices,
+		uint32_t nb_instances = 1,
+		uint32_t first_vertex = 0,
+		uint32_t first_instance = 0
+	);
 
 private:
 	VK_ATTR(VkDevice, m_device);

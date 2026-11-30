@@ -43,5 +43,69 @@ void CommandBuffer::reset(VkCommandBufferResetFlags flags)
 	VK_CHECK(vkResetCommandBuffer(m_commandBuffer, flags));
 }
 
+void CommandBuffer::transition_image_layout(VkImage image, const ImageLayoutTransition& transition)
+{
+	VkImageMemoryBarrier2 barrier {
+		.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
+		.srcStageMask = transition.src_stage,
+		.srcAccessMask = transition.src_access,
+		.dstStageMask = transition.dst_stage,
+		.dstAccessMask = transition.dst_access,
+		.oldLayout = transition.old_layout,
+		.newLayout = transition.new_layout,
+		.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+		.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+		.image = image,
+		.subresourceRange = {
+			.aspectMask = transition.aspect,
+			.baseMipLevel = 0,
+			.levelCount = VK_REMAINING_MIP_LEVELS,
+			.baseArrayLayer = 0,
+			.layerCount = VK_REMAINING_ARRAY_LAYERS
+		}
+	};
+	VkDependencyInfo dependency_info {
+		.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+		.imageMemoryBarrierCount = 1,
+		.pImageMemoryBarriers = &barrier
+	};
+	vkCmdPipelineBarrier2(m_commandBuffer, &dependency_info);
+}
+
+void CommandBuffer::begin_rendering(const VkRenderingInfo& rendering_info)
+{
+	vkCmdBeginRendering(m_commandBuffer, &rendering_info);
+}
+
+void CommandBuffer::end_rendering()
+{
+	vkCmdEndRendering(m_commandBuffer);
+}
+
+void CommandBuffer::bind_graphics_pipeline(VkPipeline pipeline)
+{
+	vkCmdBindPipeline(m_commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+}
+
+void CommandBuffer::set_viewport(VkViewport viewport)
+{
+	vkCmdSetViewport(m_commandBuffer, 0, 1, &viewport);
+}
+
+void CommandBuffer::set_scissor(VkRect2D scissor)
+{
+	vkCmdSetScissor(m_commandBuffer, 0, 1, &scissor);
+}
+
+void CommandBuffer::draw(
+	uint32_t nb_vertices,
+	uint32_t nb_instances,
+	uint32_t first_vertex,
+	uint32_t first_instance
+)
+{
+	vkCmdDraw(m_commandBuffer, nb_vertices, nb_instances, first_vertex, first_instance);
+}
+
 } // namespace vk
 } // namespace jdl

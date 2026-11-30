@@ -72,6 +72,7 @@ bool CheckDeviceFeaturesSupport(VkPhysicalDevice device)
 	vkGetPhysicalDeviceFeatures2(device, &features2);
 
 	return features13.dynamicRendering == VK_TRUE
+		&& features13.synchronization2 == VK_TRUE
 		&& features11.shaderDrawParameters == VK_TRUE;
 }
 
@@ -225,6 +226,7 @@ void Device::create_device()
 	// Vulkan 1.3 device features
 	VkPhysicalDeviceVulkan13Features device_features13 {
 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
+		.synchronization2 = true,
 		.dynamicRendering = true,
 	};
 
