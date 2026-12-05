@@ -56,7 +56,18 @@ public:
 	 */
 	Pipeline& pipeline() const { return *m_pipeline; }
 
+	/**
+	 * @brief Waits for the device to be idle, then recreates the swapchain to match the current
+	 * surface size.
+	 *
+	 * The pipeline is also recreated if the swapchain image format changes.
+	 * @return false if the surface is empty (minimized window): nothing is recreated.
+	 */
+	bool recreate_swapchain();
+
 private:
+	const core::Window& m_window;
+
 	std::unique_ptr<Instance> m_instance;
 	std::unique_ptr<Device> m_device;
 	std::unique_ptr<CommandPool> m_graphicsCommandPool;

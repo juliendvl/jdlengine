@@ -32,12 +32,21 @@ Window::Window(const char* title, int width, int height)
 	}
 
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-	glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
 
 	m_window = glfwCreateWindow(width, height, title, nullptr, nullptr);
 	if (m_window == nullptr) {
 		JDL_FATAL("Failed to create the GLFW window");
 	}
+
+	// Lets the GLFW callbacks retrieve the window.
+	glfwSetWindowUserPointer(m_window, this);
+
+	glfwSetFramebufferSizeCallback(m_window,
+		[](GLFWwindow* window, int width, int height) {
+			auto* self = static_cast<Window*>(glfwGetWindowUserPointer(window));
+			self->emit(ResizeEvent(Size(width, height)));
+		}
+	);
 }
 
 Window::~Window()
@@ -86,6 +95,13 @@ VkSurfaceKHR Window::create_surface(VkInstance instance) const
 			static_cast<int>(result));
 	}
 	return surface;
+}
+
+void Window::emit(const Event& event) const
+{
+	if (m_eventCallback) {
+		m_eventCallback(event);
+	}
 }
 
 std::vector<const char*> Window::GetInstanceExtensions()

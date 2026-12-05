@@ -87,14 +87,21 @@ VkExtent2D ChooseExtent(
 
 } // namespace
 
-Swapchain::Swapchain(const Instance& instance, const Device& device, const core::Window& window)
+Swapchain::Swapchain(
+	const Instance& instance,
+	const Device& device,
+	const core::Window& window,
+	const Swapchain* old_swapchain
+)
 	: m_device(device.device())
 {
-	create_swapchain(instance.surface(), device, window);
+	VkSwapchainKHR old_handle = old_swapchain != nullptr ? old_swapchain->handle() : VK_NULL_HANDLE;
+	create_swapchain(instance.surface(), device, window, old_handle);
 	create_image_views();
 
-	JDL_INFO("Created swapchain ({} images, {}x{})",
-		m_images.size(), m_extent.width, m_extent.height);
+	JDL_INFO(
+		"Created swapchain ({} images, {}x{})", m_images.size(), m_extent.width, m_extent.height
+	);
 }
 
 Swapchain::~Swapchain()
@@ -124,7 +131,7 @@ std::optional<uint32_t> Swapchain::acquire_next_image(VkSemaphore semaphore) con
 }
 
 void Swapchain::create_swapchain(
-	VkSurfaceKHR surface, const Device& device, const core::Window& window)
+	VkSurfaceKHR surface, const Device& device, const core::Window& window, VkSwapchainKHR old_swapchain)
 {
 	VkPhysicalDevice physical_device = device.physical_device();
 
@@ -159,7 +166,7 @@ void Swapchain::create_swapchain(
 		.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
 		.presentMode = present_mode,
 		.clipped = VK_TRUE,
-		.oldSwapchain = VK_NULL_HANDLE
+		.oldSwapchain = old_swapchain
 	};
 
 	// Images are shared when graphics and presentation use distinct queue families.

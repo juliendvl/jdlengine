@@ -41,21 +41,28 @@ Renderer::~Renderer()
 
 void Renderer::draw_frame()
 {
+	// Skip the frame as long as the swapchain cannot be recreated (minimized window).
+	if (m_swapchainOutdated && !recreate_swapchain()) {
+		return;
+	}
+
 	VkDevice device = m_context->device().device();
 
 	VkSemaphore image_available = m_imageAvailable[m_currentFrame];
 	VkFence in_flight = m_inFlight[m_currentFrame];
-	
-	// TODO
+
 	VK_CHECK(vkWaitForFences(device, 1, &in_flight, VK_TRUE, UINT64_MAX));
-	VK_CHECK(vkResetFences(device, 1, &in_flight));
 
 	// Retrieve the image from the swapchain
 	auto image_index = m_context->swapchain().acquire_next_image(image_available);
 	if (!image_index)
 	{
-		// TODO - Swapchain recreation
+		// Nothing was submitted for this frame: the fence must stay signaled.
+		m_swapchainOutdated = true;
+		return;
 	}
+	VK_CHECK(vkResetFences(device, 1, &in_flight));
+
 	VkSemaphore render_finished = m_renderFinished[*image_index];
 
 	// Record the command buffer
@@ -105,15 +112,43 @@ void Renderer::draw_frame()
 
 	VkQueue present_queue = m_context->device().present_queue();
 	VkResult result = vkQueuePresentKHR(present_queue, &present_info);
-	if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR)
-	{
-		// TODO - Swapchain recreation
+	// The swapchain is recreated at the beginning of the next frame.
+	if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR) {
+		m_swapchainOutdated = true;
 	}
 	else if (result != VK_SUCCESS) {
 		JDL_FATAL("Failed to present the image to the swapchain");
 	}
 
 	m_currentFrame = (m_currentFrame + 1) % MAX_FRAMES_IN_FLIGHT;
+}
+
+void Renderer::on_resize(const core::ResizeEvent& event)
+{
+	// Several events may be received for the same size: only a new size outdates the swapchain.
+	core::Size size = event.size();
+	VkExtent2D extent = m_context->swapchain().extent();
+
+	if (static_cast<uint32_t>(size.width) != extent.width || static_cast<uint32_t>(size.height) != extent.height) {
+		m_swapchainOutdated = true;
+	}
+}
+
+bool Renderer::recreate_swapchain()
+{
+	if (!m_context->recreate_swapchain()) {
+		return false;
+	}
+	m_swapchainOutdated = false;
+
+	// The swapchain image count may have changed.
+	VkDevice device = m_context->device().device();
+	for (VkSemaphore semaphore : m_renderFinished) {
+		vkDestroySemaphore(device, semaphore, nullptr);
+	}
+	create_render_finished_semaphores();
+
+	return true;
 }
 
 void Renderer::create_command_buffers()

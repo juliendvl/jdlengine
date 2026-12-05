@@ -3,6 +3,8 @@
 #include <memory>
 #include <vector>
 
+#include "core/events.hpp"
+
 #include "utils/non_copyable.hpp"
 
 #include "vk_command_buffer.hpp"
@@ -39,6 +41,14 @@ public:
 	 */
 	void draw_frame();
 
+	/**
+	 * @brief Handles a window framebuffer resize.
+	 *
+	 * The swapchain is updated by the next draw_frame() call.
+	 * @param event The resize event.
+	 */
+	void on_resize(const core::ResizeEvent& event);
+
 private:
 	std::unique_ptr<Context> m_context;
 
@@ -53,10 +63,16 @@ private:
 	// Current frame index
 	uint32_t m_currentFrame = 0;
 
+	// Set when the swapchain must be recreated, at the beginning of the next frame
+	bool m_swapchainOutdated = false;
+
 	void create_command_buffers();
 	void create_synchronization_objects();
 	// Depends on the swapchain image count: must be recreated along with the swapchain.
 	void create_render_finished_semaphores();
+
+	// Recreates the swapchain and its dependent objects. Returns false if the surface is empty.
+	bool recreate_swapchain();
 
 	void record_command_buffer(CommandBuffer& command_buffer, uint32_t image_index);
 };

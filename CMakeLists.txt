@@ -27,6 +27,7 @@ add_library(
     ${ENGINE_NAME} STATIC
     # core module
     ${INC_DIR}/core/application.hpp
+    ${INC_DIR}/core/events.hpp
     ${INC_DIR}/core/size.hpp
     ${INC_DIR}/core/window.hpp
     ${SRC_DIR}/core/application.cpp

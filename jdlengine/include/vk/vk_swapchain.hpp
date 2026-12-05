@@ -30,8 +30,10 @@ public:
 	 * @param device The device the swapchain is created for.
 	 * @param window The window, used to size the images when the surface does not
 	 * impose an extent.
+	 * @param old_swapchain The swapchain being replaced, if any. It must be destroyed afterwards.
 	 */
-	Swapchain(const Instance& instance, const Device& device, const core::Window& window);
+	Swapchain(const Instance& instance, const Device& device, const core::Window& window,
+		const Swapchain* old_swapchain = nullptr);
 
 	/**
 	 * @brief Destroys the image views and the swapchain.
@@ -89,7 +91,8 @@ private:
 	std::vector<VkImage> m_images;
 	std::vector<VkImageView> m_imageViews;
 
-	void create_swapchain(VkSurfaceKHR surface, const Device& device, const core::Window& window);
+	void create_swapchain(VkSurfaceKHR surface, const Device& device, const core::Window& window,
+		VkSwapchainKHR old_swapchain);
 	void create_image_views();
 };
 

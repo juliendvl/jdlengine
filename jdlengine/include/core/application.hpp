@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "events.hpp"
 #include "window.hpp"
 
 #include "utils/non_copyable.hpp"
@@ -64,12 +65,19 @@ class Application : private utils::NonCopyable<Application>
     private:
         static Application* s_Application;
 
+        // Dispatches a window event to its handler.
+        void on_event(const Event& event);
+        // Handles a framebuffer resize.
+        void on_resize(const ResizeEvent& event);
+
         // Application name
         std::string m_name;
         // Application window
         std::unique_ptr<Window> m_window;
         // Application renderer
         std::unique_ptr<vk::Renderer> m_renderer;
+        // Whether the window framebuffer is empty (minimized window)
+        bool m_minimized = false;
 };
 
 } // namespace core

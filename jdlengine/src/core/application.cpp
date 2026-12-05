@@ -23,6 +23,8 @@ Application::Application(std::string name, int width, int height)
 
     m_renderer = std::make_unique<vk::Renderer>(*m_window);
     JDL_INFO("Created Vulkan renderer");
+
+    m_window->set_event_callback([this](const Event& event) { on_event(event); });
 }
 
 Application::~Application()
@@ -37,8 +39,36 @@ void Application::run()
 {
     while (m_window->is_running())
     {
+        // No swapchain can be created for an empty framebuffer: wait until the window is restored.
+        if (m_minimized)
+        {
+            m_window->wait_events();
+            continue;
+        }
+
         m_window->poll_events();
         m_renderer->draw_frame();
+    }
+}
+
+void Application::on_event(const Event& event)
+{
+    switch (event.type())
+    {
+        case EventType::eResize:
+            on_resize(static_cast<const ResizeEvent&>(event));
+            break;
+    }
+}
+
+void Application::on_resize(const ResizeEvent& event)
+{
+    Size size = event.size();
+    JDL_DEBUG("Framebuffer resized to {}x{}", size.width, size.height);
+
+    m_minimized = size.width == 0 || size.height == 0;
+    if (!m_minimized) {
+        m_renderer->on_resize(event);
     }
 }
 
