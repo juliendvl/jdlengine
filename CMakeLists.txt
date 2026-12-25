@@ -60,9 +60,11 @@ add_library(
 target_include_directories(${ENGINE_NAME} PUBLIC ${INC_DIR})
 
 # --- Compiler warnings (own targets only, not the vendored libraries) ---
+# -Wmissing-field-initializers (from -Wextra) is disabled: Vulkan structs are filled with
+# designated initializers, and the omitted members are guaranteed to be zero-initialized.
 set(JDL_WARNING_FLAGS
     $<$<CXX_COMPILER_ID:MSVC>:/W4>
-    $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+    $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic -Wno-missing-field-initializers>
 )
 target_compile_options(${ENGINE_NAME} PRIVATE ${JDL_WARNING_FLAGS})
 
