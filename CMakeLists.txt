@@ -37,6 +37,7 @@ add_library(
     ${INC_DIR}/utils/non_copyable.hpp
     ${SRC_DIR}/utils/logger.cpp
     # vk module
+    ${INC_DIR}/vk/vk_buffers.hpp
     ${INC_DIR}/vk/vk_command_buffer.hpp
     ${INC_DIR}/vk/vk_command_pool.hpp
     ${INC_DIR}/vk/vk_common.hpp
@@ -47,6 +48,7 @@ add_library(
     ${INC_DIR}/vk/vk_renderer.hpp
     ${INC_DIR}/vk/vk_shader_module.hpp
     ${INC_DIR}/vk/vk_swapchain.hpp
+    ${SRC_DIR}/vk/vk_buffers.cpp
     ${SRC_DIR}/vk/vk_command_buffer.cpp
     ${SRC_DIR}/vk/vk_command_pool.cpp
     ${SRC_DIR}/vk/vk_context.cpp

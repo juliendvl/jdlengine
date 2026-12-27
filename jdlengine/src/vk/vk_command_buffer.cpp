@@ -87,6 +87,16 @@ void CommandBuffer::bind_graphics_pipeline(VkPipeline pipeline)
 	vkCmdBindPipeline(m_commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
 }
 
+void CommandBuffer::bind_vertex_buffer(VkBuffer buffer, uint32_t binding, VkDeviceSize offset)
+{
+	vkCmdBindVertexBuffers(m_commandBuffer, binding, 1, &buffer, &offset);
+}
+
+void CommandBuffer::bind_index_buffer(VkBuffer buffer, VkIndexType index_type, VkDeviceSize offset)
+{
+	vkCmdBindIndexBuffer(m_commandBuffer, buffer, offset, index_type);
+}
+
 void CommandBuffer::set_viewport(VkViewport viewport)
 {
 	vkCmdSetViewport(m_commandBuffer, 0, 1, &viewport);
@@ -105,6 +115,19 @@ void CommandBuffer::draw(
 )
 {
 	vkCmdDraw(m_commandBuffer, nb_vertices, nb_instances, first_vertex, first_instance);
+}
+
+void CommandBuffer::draw_indexed(
+	uint32_t nb_indices,
+	uint32_t nb_instances,
+	uint32_t first_index,
+	int32_t vertex_offset,
+	uint32_t first_instance
+)
+{
+	vkCmdDrawIndexed(
+		m_commandBuffer, nb_indices, nb_instances, first_index, vertex_offset, first_instance
+	);
 }
 
 } // namespace vk

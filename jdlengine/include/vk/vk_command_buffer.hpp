@@ -101,6 +101,22 @@ public:
 	void bind_graphics_pipeline(VkPipeline pipeline);
 
 	/**
+	 * @brief Binds a vertex buffer for the subsequent draw commands.
+	 * @param buffer The vertex buffer handle.
+	 * @param binding The vertex input binding to update.
+	 * @param offset The offset in bytes of the first vertex in the buffer.
+	 */
+	void bind_vertex_buffer(VkBuffer buffer, uint32_t binding = 0, VkDeviceSize offset = 0);
+
+	/**
+	 * @brief Binds an index buffer for the subsequent indexed draw commands.
+	 * @param buffer The index buffer handle.
+	 * @param index_type The type of the indices.
+	 * @param offset The offset in bytes of the first index in the buffer.
+	 */
+	void bind_index_buffer(VkBuffer buffer, VkIndexType index_type, VkDeviceSize offset = 0);
+
+	/**
 	 * @brief Sets the dynamic viewport.
 	 * @param viewport The viewport.
 	 */
@@ -123,6 +139,23 @@ public:
 		uint32_t nb_vertices,
 		uint32_t nb_instances = 1,
 		uint32_t first_vertex = 0,
+		uint32_t first_instance = 0
+	);
+
+	/**
+	 * @brief Records an indexed draw. A graphics pipeline and an index buffer must be bound, inside
+	 * a rendering pass.
+	 * @param nb_indices The number of indices to draw.
+	 * @param nb_instances The number of instances to draw.
+	 * @param first_index The position of the first index to read in the index buffer.
+	 * @param vertex_offset The value added to each index before reading the vertex buffers.
+	 * @param first_instance The index of the first instance to draw.
+	 */
+	void draw_indexed(
+		uint32_t nb_indices,
+		uint32_t nb_instances = 1,
+		uint32_t first_index = 0,
+		int32_t vertex_offset = 0,
 		uint32_t first_instance = 0
 	);
 
