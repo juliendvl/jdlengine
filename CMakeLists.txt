@@ -32,6 +32,11 @@ add_library(
     ${INC_DIR}/core/window.hpp
     ${SRC_DIR}/core/application.cpp
     ${SRC_DIR}/core/window.cpp
+    # resource module
+    ${INC_DIR}/resource/handle.hpp
+    ${INC_DIR}/resource/resource_manager.hpp
+    ${INC_DIR}/resource/resource_pool.hpp
+    ${SRC_DIR}/resource/resource_manager.cpp
     # utils module
     ${INC_DIR}/utils/logger.hpp
     ${INC_DIR}/utils/non_copyable.hpp
