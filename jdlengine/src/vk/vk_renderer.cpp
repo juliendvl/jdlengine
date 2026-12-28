@@ -13,6 +13,9 @@ static constexpr uint32_t MAX_FRAMES_IN_FLIGHT = 2;
 Renderer::Renderer(const core::Window& window)
 {
 	m_context = std::make_unique<Context>(window);
+	m_resources = std::make_unique<resource::ResourceManager>(
+		m_context->device(), MAX_FRAMES_IN_FLIGHT
+	);
 
 	create_command_buffers();
 	create_synchronization_objects();
@@ -36,6 +39,7 @@ Renderer::~Renderer()
 		vkDestroyFence(device, fence, nullptr);
 	}
 
+	m_resources.reset();
 	m_context.reset();
 }
 
@@ -52,6 +56,7 @@ void Renderer::draw_frame()
 	VkFence in_flight = m_inFlight[m_currentFrame];
 
 	VK_CHECK(vkWaitForFences(device, 1, &in_flight, VK_TRUE, UINT64_MAX));
+	m_resources->collect();
 
 	// Retrieve the image from the swapchain
 	auto image_index = m_context->swapchain().acquire_next_image(image_available);
@@ -98,6 +103,7 @@ void Renderer::draw_frame()
 
 	VkQueue graphics_queue = m_context->device().graphics_queue();
 	VK_CHECK(vkQueueSubmit2(graphics_queue, 1, &submit_info, in_flight));
+	m_resources->on_frame_submitted();
 
 	// Present the image to the swapchain
 	VkSwapchainKHR swapchain = m_context->swapchain().handle();

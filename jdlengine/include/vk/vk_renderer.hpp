@@ -5,6 +5,8 @@
 
 #include "core/events.hpp"
 
+#include "resource/resource_manager.hpp"
+
 #include "utils/non_copyable.hpp"
 
 #include "vk_command_buffer.hpp"
@@ -37,6 +39,11 @@ public:
 	Context& context() const { return *m_context; }
 
 	/**
+	 * @brief Returns the resource manager.
+	 */
+	resource::ResourceManager& resources() const { return *m_resources; }
+
+	/**
 	 * @brief Draws a single frame.
 	 */
 	void draw_frame();
@@ -51,6 +58,9 @@ public:
 
 private:
 	std::unique_ptr<Context> m_context;
+
+	// Resources, created for the context device
+	std::unique_ptr<resource::ResourceManager> m_resources;
 
 	// Command buffers
 	std::vector<std::unique_ptr<CommandBuffer>> m_commandBuffers;
