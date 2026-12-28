@@ -113,6 +113,10 @@ target_link_libraries(${ENGINE_NAME} PUBLIC Vulkan::Vulkan)
 # Makes <GLFW/glfw3.h> include <vulkan/vulkan.h> and expose the Vulkan helpers
 target_compile_definitions(${ENGINE_NAME} PRIVATE GLFW_INCLUDE_VULKAN)
 
+# --- Vendor: GLM ---
+add_subdirectory(${VENDOR_DIR}/glm)
+target_link_libraries(${ENGINE_NAME} PRIVATE glm::glm)
+
 # --- Sandbox application ---
 set(APP_NAME sandbox)
 
