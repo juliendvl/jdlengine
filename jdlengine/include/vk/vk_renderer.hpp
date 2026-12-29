@@ -44,7 +44,13 @@ public:
 	resource::ResourceManager& resources() const { return *m_resources; }
 
 	/**
-	 * @brief Draws a single frame.
+	 * @brief Adds a mesh to the ones drawn by the next draw_frame() call only.
+	 * @param mesh The mesh handle. The mesh is skipped if it is destroyed before being drawn.
+	 */
+	void submit(resource::Handle<resource::RenderMesh> mesh) { m_drawList.push_back(mesh); }
+
+	/**
+	 * @brief Draws a single frame with the submitted meshes, then clears them.
 	 */
 	void draw_frame();
 
@@ -61,6 +67,9 @@ private:
 
 	// Resources, created for the context device
 	std::unique_ptr<resource::ResourceManager> m_resources;
+
+	// Meshes to draw in the next frame
+	std::vector<resource::Handle<resource::RenderMesh>> m_drawList;
 
 	// Command buffers
 	std::vector<std::unique_ptr<CommandBuffer>> m_commandBuffers;
@@ -85,6 +94,7 @@ private:
 	bool recreate_swapchain();
 
 	void record_command_buffer(CommandBuffer& command_buffer, uint32_t image_index);
+	void record_draw_list(CommandBuffer& command_buffer);
 };
 
 } // namespace vk

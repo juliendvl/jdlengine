@@ -34,8 +34,10 @@ add_library(
     ${SRC_DIR}/core/window.cpp
     # resource module
     ${INC_DIR}/resource/handle.hpp
+    ${INC_DIR}/resource/render_mesh.hpp
     ${INC_DIR}/resource/resource_manager.hpp
     ${INC_DIR}/resource/resource_pool.hpp
+    ${SRC_DIR}/resource/render_mesh.cpp
     ${SRC_DIR}/resource/resource_manager.cpp
     # utils module
     ${INC_DIR}/utils/logger.hpp
@@ -91,6 +93,7 @@ target_precompile_headers(
     # third-party
     <spdlog/spdlog.h>
     <vulkan/vulkan.h>
+    <glm/glm.hpp>
 )
 
 # --- Vendor: spdlog ---
@@ -115,7 +118,7 @@ target_compile_definitions(${ENGINE_NAME} PRIVATE GLFW_INCLUDE_VULKAN)
 
 # --- Vendor: GLM ---
 add_subdirectory(${VENDOR_DIR}/glm)
-target_link_libraries(${ENGINE_NAME} PRIVATE glm::glm)
+target_link_libraries(${ENGINE_NAME} PUBLIC glm::glm)
 
 # --- Sandbox application ---
 set(APP_NAME sandbox)

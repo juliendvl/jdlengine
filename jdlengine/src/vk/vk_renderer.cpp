@@ -1,5 +1,7 @@
 #include "vk/vk_renderer.hpp"
 
+#include "resource/render_mesh.hpp"
+
 
 namespace jdl
 {
@@ -46,7 +48,9 @@ Renderer::~Renderer()
 void Renderer::draw_frame()
 {
 	// Skip the frame as long as the swapchain cannot be recreated (minimized window).
-	if (m_swapchainOutdated && !recreate_swapchain()) {
+	if (m_swapchainOutdated && !recreate_swapchain())
+	{
+		m_drawList.clear();
 		return;
 	}
 
@@ -64,6 +68,7 @@ void Renderer::draw_frame()
 	{
 		// Nothing was submitted for this frame: the fence must stay signaled.
 		m_swapchainOutdated = true;
+		m_drawList.clear();
 		return;
 	}
 	VK_CHECK(vkResetFences(device, 1, &in_flight));
@@ -75,6 +80,7 @@ void Renderer::draw_frame()
 
 	command_buffer.reset();
 	record_command_buffer(command_buffer, *image_index);
+	m_drawList.clear();
 
 	// Submit the command buffer
 	VkSemaphoreSubmitInfo wait_semaphore_info {
@@ -258,8 +264,7 @@ void Renderer::record_command_buffer(CommandBuffer& command_buffer, uint32_t ima
 	});
 	command_buffer.set_scissor({ .offset = { 0, 0 }, .extent = extent });
 
-	// Hardcoded triangle: the vertices are generated in the vertex shader
-	command_buffer.draw(3);
+	record_draw_list(command_buffer);
 
 	command_buffer.end_rendering();
 
@@ -274,6 +279,23 @@ void Renderer::record_command_buffer(CommandBuffer& command_buffer, uint32_t ima
 	});
 
 	command_buffer.end();
+}
+
+void Renderer::record_draw_list(CommandBuffer& command_buffer)
+{
+	for (resource::Handle<resource::RenderMesh> handle : m_drawList)
+	{
+		// The mesh may have been destroyed since its submission.
+		const resource::RenderMesh* mesh = m_resources->get(handle);
+		if (mesh == nullptr) {
+			continue;
+		}
+		const IndexBuffer& index_buffer = mesh->index_buffer();
+
+		command_buffer.bind_vertex_buffer(mesh->vertex_buffer().handle());
+		command_buffer.bind_index_buffer(index_buffer.handle(), index_buffer.index_type());
+		command_buffer.draw_indexed(index_buffer.index_count());
+	}
 }
 
 } // namespace vk

@@ -4,6 +4,8 @@
 #include <fstream>
 #include <vector>
 
+#include "core/vertex.hpp"
+
 #include "vk/vk_device.hpp"
 #include "vk/vk_shader_module.hpp"
 #include "vk/vk_swapchain.hpp"
@@ -104,8 +106,35 @@ void Pipeline::create_pipeline(const Device& device, const Swapchain& swapchain)
 	};
 
 	// Vertex input
+	VkVertexInputBindingDescription binding_description {
+		.binding = 0,
+		.stride = sizeof(core::Vertex),
+		.inputRate = VK_VERTEX_INPUT_RATE_VERTEX
+	};
+
+	std::array<VkVertexInputAttributeDescription, 3> attribute_descriptions;
+	// Position
+	attribute_descriptions[0].binding = 0;
+	attribute_descriptions[0].location = 0;
+	attribute_descriptions[0].format = VK_FORMAT_R32G32B32_SFLOAT;
+	attribute_descriptions[0].offset = offsetof(core::Vertex, position);
+	// Normal
+	attribute_descriptions[1].binding = 0;
+	attribute_descriptions[1].location = 1;
+	attribute_descriptions[1].format = VK_FORMAT_R32G32B32_SFLOAT;
+	attribute_descriptions[1].offset = offsetof(core::Vertex, normal);
+	// UV
+	attribute_descriptions[2].binding = 0;
+	attribute_descriptions[2].location = 2;
+	attribute_descriptions[2].format = VK_FORMAT_R32G32_SFLOAT;
+	attribute_descriptions[2].offset = offsetof(core::Vertex, uv);
+
 	VkPipelineVertexInputStateCreateInfo vertex_input {
-		.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO
+		.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+		.vertexBindingDescriptionCount = 1,
+		.pVertexBindingDescriptions = &binding_description,
+		.vertexAttributeDescriptionCount = VK_SIZE(attribute_descriptions),
+		.pVertexAttributeDescriptions = VK_DATA(attribute_descriptions)
 	};
 
 	// Input assembly

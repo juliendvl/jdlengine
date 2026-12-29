@@ -17,6 +17,8 @@ namespace jdl
 namespace resource
 {
 
+class RenderMesh;
+
 class ResourceManager : private utils::NonCopyable<ResourceManager>
 {
 public:
@@ -78,7 +80,7 @@ public:
 
 private:
 	// One pool for each resource type: add the new types here, e.g. ResourcePool<Mesh>.
-	using Pools = std::tuple<>;
+	using Pools = std::tuple<ResourcePool<RenderMesh>>;
 
 	const vk::Device& m_device;
 	uint32_t m_framesInFlight;
