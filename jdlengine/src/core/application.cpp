@@ -47,6 +47,7 @@ void Application::run()
         }
 
         m_window->poll_events();
+        on_update();
         m_renderer->draw_frame();
     }
 }

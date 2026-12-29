@@ -31,7 +31,7 @@ class Application : private utils::NonCopyable<Application>
         /**
          * @brief Destroys the application.
          */
-        ~Application();
+        virtual ~Application();
 
         /**
          * @brief Returns the application instance, which must exist.
@@ -61,6 +61,13 @@ class Application : private utils::NonCopyable<Application>
          * @brief Runs the application.
          */
         void run();
+
+    protected:
+        /**
+         * @brief Called before each frame is drawn, to update the application and submit the
+         * meshes to draw.
+         */
+        virtual void on_update() {}
 
     private:
         static Application* s_Application;

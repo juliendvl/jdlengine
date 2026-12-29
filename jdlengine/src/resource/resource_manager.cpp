@@ -1,4 +1,5 @@
 #include "resource/resource_manager.hpp"
+#include "resource/render_mesh.hpp"
 
 
 namespace jdl
